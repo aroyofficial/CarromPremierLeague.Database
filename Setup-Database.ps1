@@ -796,6 +796,10 @@ BEGIN
 END
 GO
 
+IF COL_LENGTH(N'dbo.tblMatches', N'SurrenderedBy') IS NULL
+    ALTER TABLE dbo.tblMatches ADD SurrenderedBy BIGINT NULL;
+GO
+
 IF OBJECT_ID(N'dbo.tblMatchStats', N'U') IS NULL
 CREATE TABLE dbo.tblMatchStats (
     Id BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_tblMatchStats PRIMARY KEY,
