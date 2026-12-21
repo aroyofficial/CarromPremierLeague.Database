@@ -668,6 +668,24 @@ CREATE TABLE dbo.tblMatchStats (
 );
 GO
 
+-- The two players per team confirmed to play a match, picked from a season
+-- roster that may carry more than two. No rows means no lineup was confirmed.
+IF OBJECT_ID(N'dbo.tblMatchPlayers', N'U') IS NULL
+CREATE TABLE dbo.tblMatchPlayers (
+    Id BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_tblMatchPlayers PRIMARY KEY,
+    CreatedAt DATETIME2(6) NOT NULL CONSTRAINT DF_tblMatchPlayers_CreatedAt DEFAULT SYSUTCDATETIME(),
+    UpdatedAt DATETIME2(6) NOT NULL CONSTRAINT DF_tblMatchPlayers_UpdatedAt DEFAULT SYSUTCDATETIME(),
+    Void BIT NOT NULL CONSTRAINT DF_tblMatchPlayers_Void DEFAULT 0,
+    MatchId BIGINT NOT NULL,
+    TeamId BIGINT NOT NULL,
+    PlayerId BIGINT NOT NULL,
+    CONSTRAINT UQ_tblMatchPlayers_Match_Player UNIQUE (MatchId, PlayerId),
+    CONSTRAINT FK_tblMatchPlayers_tblMatches FOREIGN KEY (MatchId) REFERENCES dbo.tblMatches(Id),
+    CONSTRAINT FK_tblMatchPlayers_tblTeams FOREIGN KEY (TeamId) REFERENCES dbo.tblTeams(Id),
+    CONSTRAINT FK_tblMatchPlayers_tblPlayers FOREIGN KEY (PlayerId) REFERENCES dbo.tblPlayers(Id)
+);
+GO
+
 IF OBJECT_ID(N'dbo.tblSettings', N'U') IS NULL
 CREATE TABLE dbo.tblSettings (
     Id TINYINT NOT NULL CONSTRAINT PK_tblSettings PRIMARY KEY,

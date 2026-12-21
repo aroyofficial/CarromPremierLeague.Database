@@ -818,6 +818,24 @@ CREATE TABLE dbo.tblMatchStats (
 );
 GO
 
+-- The two players per team confirmed to play a match, picked from a season
+-- roster that may carry more than two. No rows means no lineup was confirmed.
+IF OBJECT_ID(N'dbo.tblMatchPlayers', N'U') IS NULL
+CREATE TABLE dbo.tblMatchPlayers (
+    Id BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_tblMatchPlayers PRIMARY KEY,
+    CreatedAt DATETIME2(6) NOT NULL CONSTRAINT DF_tblMatchPlayers_CreatedAt DEFAULT SYSUTCDATETIME(),
+    UpdatedAt DATETIME2(6) NOT NULL CONSTRAINT DF_tblMatchPlayers_UpdatedAt DEFAULT SYSUTCDATETIME(),
+    Void BIT NOT NULL CONSTRAINT DF_tblMatchPlayers_Void DEFAULT 0,
+    MatchId BIGINT NOT NULL,
+    TeamId BIGINT NOT NULL,
+    PlayerId BIGINT NOT NULL,
+    CONSTRAINT UQ_tblMatchPlayers_Match_Player UNIQUE (MatchId, PlayerId),
+    CONSTRAINT FK_tblMatchPlayers_tblMatches FOREIGN KEY (MatchId) REFERENCES dbo.tblMatches(Id),
+    CONSTRAINT FK_tblMatchPlayers_tblTeams FOREIGN KEY (TeamId) REFERENCES dbo.tblTeams(Id),
+    CONSTRAINT FK_tblMatchPlayers_tblPlayers FOREIGN KEY (PlayerId) REFERENCES dbo.tblPlayers(Id)
+);
+GO
+
 IF OBJECT_ID(N'dbo.tblSettings', N'U') IS NULL
 CREATE TABLE dbo.tblSettings (
     Id TINYINT NOT NULL CONSTRAINT PK_tblSettings PRIMARY KEY,
@@ -1275,13 +1293,6 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.tblPlayers WHERE Id = @p_PlayerId AND Void = 0) THROW 50001, 'Invalid PlayerId', 1;
     IF NOT EXISTS (SELECT 1 FROM dbo.tblTeams WHERE Id = @p_TeamId AND Void = 0) THROW 50002, 'Invalid TeamId', 1;
     IF NOT EXISTS (SELECT 1 FROM dbo.tblSeasons WHERE Id = @p_SeasonId AND Void = 0) THROW 50003, 'Invalid SeasonId', 1;
-    IF (
-        SELECT COUNT(*)
-        FROM dbo.tblPlayersSeasonsTeams
-        WHERE SeasonId = @p_SeasonId AND TeamId = @p_TeamId AND PlayerId <> @p_PlayerId AND Void = 0
-    ) >= 2
-        THROW 50004, 'A team can have at most two players.', 1;
-
     MERGE dbo.tblPlayersSeasonsTeams AS target
     USING (SELECT @p_PlayerId AS PlayerId, @p_SeasonId AS SeasonId, @p_TeamId AS TeamId) AS source
         ON target.PlayerId = source.PlayerId AND target.SeasonId = source.SeasonId

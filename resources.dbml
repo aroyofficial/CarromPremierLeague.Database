@@ -105,5 +105,21 @@ Ref: tblPlayersSeasonsTeams.TeamId > tblTeams.Id
 Ref: tblMatches.Team1 > tblTeams.Id
 Ref: tblMatches.Team2 > tblTeams.Id
 Ref: tblMatches.SeasonId > tblSeasons.Id
+Table tblMatchPlayers {
+  Id BIGINT [pk, increment]
+  CreatedAt DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  UpdatedAt DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  Void BOOLEAN [not null, default: false]
+  MatchId BIGINT [not null]
+  TeamId BIGINT [not null]
+  PlayerId BIGINT [not null]
+  indexes {
+    (MatchId, PlayerId) [unique]
+  }
+}
+
 Ref: tblMatchStats.MatchId > tblMatches.Id
 Ref: tblMatchStats.PlayerId > tblPlayers.Id
+Ref: tblMatchPlayers.MatchId > tblMatches.Id
+Ref: tblMatchPlayers.TeamId > tblTeams.Id
+Ref: tblMatchPlayers.PlayerId > tblPlayers.Id
