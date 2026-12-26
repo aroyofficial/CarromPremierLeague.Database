@@ -1463,7 +1463,7 @@ BEGIN
                AND NOT EXISTS (
                    SELECT 1 FROM dbo.tblMatches ko
                    WHERE ko.SeasonId = gs.SeasonId AND ko.Void = 0 AND ko.Status = 3 AND ko.Outcome = 3
-                     AND ko.Category IN (2, 3) AND ko.[Order] < gs.[Order]
+                     AND ko.Category IN (2, 3, 4, 5) AND ko.[Order] < gs.[Order]
                      AND ((ko.Team1 = gs.Team1 AND ko.Team2 = gs.Team2) OR (ko.Team1 = gs.Team2 AND ko.Team2 = gs.Team1))
                )) AS GoldenStrikeWins
         FROM TeamStats ts
